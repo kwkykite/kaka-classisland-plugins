@@ -1,0 +1,60 @@
+name: Publish source and packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-packages.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and unpack source archive
+        run: |
+          set -euo pipefail
+          curl -fL --retry 4 --retry-delay 2 -o /tmp/source.tar.gz "https://aka.doubaocdn.com/s/w251LUyCKx"
+          tar -tzf /tmp/source.tar.gz | head -50
+          tar -xzf /tmp/source.tar.gz -C .
+
+      - name: Download plugin packages
+        run: |
+          set -euo pipefail
+          mkdir -p releases
+          curl -fL --retry 4 --retry-delay 2 -o releases/OrbitSchedule_1.0.0.cipx "https://aka.doubaocdn.com/s/Ifw0IlntQy"
+          curl -fL --retry 4 --retry-delay 2 -o releases/KakaGuard_1.2.0.cipx "https://aka.doubaocdn.com/s/SFis7Alobi"
+          ls -lh releases
+
+      - name: Commit source and packages
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add OrbitSchedule KakaGuard releases
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Add OrbitSchedule 1.0 and KakaGuard 1.2 source code + packages"
+            git push
+          fi
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "release v1.0.0 already exists"
+          else
+            gh release create v1.0.0 releases/OrbitSchedule_1.0.0.cipx releases/KakaGuard_1.2.0.cipx \
+              --title "星轨课表 1.0 · 卡卡守护 1.2" \
+              --notes "星轨课表 1.0（公开测试版）与卡卡守护 1.2 安装包。\n\n- 星轨课表：ClassIsland 2.1.x 主界面课表 / 快讯 / 百宝箱组件套件（API 2.0）\n- 卡卡守护：独立后台加固插件，不弹窗、不改动宿主界面\n\n在线下载页（含宣传片与意见反馈）：https://ncnsuyavzr4j.doubao.link/app/app_17mrwe1uxbk"
+          fi
