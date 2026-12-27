@@ -1,0 +1,8 @@
+id: cn.kankan.kakaguard
+name: 卡卡守护 · ClassIsland 加固
+description: 面向 ClassIsland 2.0.x～2.1.x 的轻量运行时加固插件，独立安装即可生效。① 写锁重试：保存配置遇到瞬时文件锁自动退避重试，允许并发读取，减少写 Settings.json 偶发 IOException 崩溃；② 内存看门狗前置回收：宿主检查内存上限前先紧凑 GC，能回收就继续稳定运行，仍超限再交回宿主；③ 后台轻量守护：周期性查看进程内存，仅偏高时温和回收；④ 编辑模式组件添加修复：底部「添加组件」默认指向主界面行，空白档案自动补行，选中组件后点「添加」即可；⑤ 设置分组重复注册保护 + AIIsland 值日生数字枚举兼容；⑥ 设置与状态中心：实时运行状态、保护开关、阈值自定义、立即整理内存与运行日志，改完即时生效。全部逻辑在后台静默运行，不修改宿主文件、不弹窗、不占用主界面。
+entranceAssembly: "KakaGuard.dll"
+apiVersion: 2.0.0.0
+author: 卡卡
+version: 1.2.0.0
+readme: README.md
