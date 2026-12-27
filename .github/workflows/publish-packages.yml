@@ -46,15 +46,23 @@ jobs:
             git push
           fi
 
-      - name: Create GitHub release
+      - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          cat > /tmp/release-notes.md <<'EOF'
+          星轨课表 1.0（公开测试版）与卡卡守护 1.2 安装包。
+
+          - 星轨课表：ClassIsland 2.1.x 主界面课表 / 快讯 / 百宝箱组件套件（API 2.0）
+          - 卡卡守护：独立后台加固插件，不弹窗、不改动宿主界面
+
+          在线下载页（含宣传片与意见反馈）：https://ncnsuyavzr4j.doubao.link/app/app_17mrwe1uxbk
+          EOF
           if gh release view v1.0.0 >/dev/null 2>&1; then
-            echo "release v1.0.0 already exists"
+            gh release edit v1.0.0 --notes-file /tmp/release-notes.md
+            echo "release v1.0.0 notes updated"
           else
             gh release create v1.0.0 releases/OrbitSchedule_1.0.0.cipx releases/KakaGuard_1.2.0.cipx \
-              --title "星轨课表 1.0 · 卡卡守护 1.2" \
-              --notes "星轨课表 1.0（公开测试版）与卡卡守护 1.2 安装包。\n\n- 星轨课表：ClassIsland 2.1.x 主界面课表 / 快讯 / 百宝箱组件套件（API 2.0）\n- 卡卡守护：独立后台加固插件，不弹窗、不改动宿主界面\n\n在线下载页（含宣传片与意见反馈）：https://ncnsuyavzr4j.doubao.link/app/app_17mrwe1uxbk"
+              --title "星轨课表 1.0 · 卡卡守护 1.2" --notes-file /tmp/release-notes.md
           fi
